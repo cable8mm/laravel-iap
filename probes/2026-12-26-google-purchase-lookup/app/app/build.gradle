@@ -1,0 +1,42 @@
+plugins {
+    id 'com.android.application'
+}
+
+def keystore = System.getenv('PROBE_KEYSTORE')
+
+android {
+    namespace 'com.cable8mm.iapprobe'
+    compileSdk 37
+
+    defaultConfig {
+        // -PappId builds the second app used for the "token of another application" check.
+        applicationId project.findProperty('appId') ?: 'com.cable8mm.iapprobe'
+        minSdk 24
+        targetSdk 37
+        versionCode((project.findProperty('versionCode') ?: '1') as int)
+        versionName '1.0'
+    }
+
+    signingConfigs {
+        if (keystore) {
+            upload {
+                storeFile file(keystore)
+                storePassword System.getenv('PROBE_KEYSTORE_PASSWORD')
+                keyAlias 'upload'
+                keyPassword System.getenv('PROBE_KEYSTORE_PASSWORD')
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            if (keystore) {
+                signingConfig signingConfigs.upload
+            }
+        }
+    }
+}
+
+dependencies {
+    implementation 'com.android.billingclient:billing:9.2.1'
+}
