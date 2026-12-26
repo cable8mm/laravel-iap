@@ -19,7 +19,7 @@
     - None of these requests contacts a Store or records a Purchase.
     - Unit tests for the internal logic of this task pass.
 
-- [ ] T-003 Read the Purchases of a Customer
+- [x] T-003 Read the Purchases of a Customer
   - Satisfies: SCR-003, EL-007, Outputs, Constraints
   - External boundary: no
   - Acceptance criteria:

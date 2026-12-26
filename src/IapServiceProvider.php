@@ -16,11 +16,17 @@ final class IapServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->loadRoutesFrom(__DIR__.'/../routes/iap.php');
+        $this->loadMigrationsFrom(__DIR__.'/../database/migrations');
 
         if ($this->app->runningInConsole()) {
             $this->publishes([
                 __DIR__.'/../config/iap.php' => $this->app->configPath('iap.php'),
             ], 'iap-config');
+
+            // The file names stay the same, so a published migration replaces the loaded one.
+            $this->publishes([
+                __DIR__.'/../database/migrations' => $this->app->databasePath('migrations'),
+            ], 'iap-migrations');
         }
     }
 }
