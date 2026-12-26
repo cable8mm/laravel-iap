@@ -15,6 +15,8 @@ final class IapServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        $this->loadRoutesFrom(__DIR__.'/../routes/iap.php');
+
         if ($this->app->runningInConsole()) {
             $this->publishes([
                 __DIR__.'/../config/iap.php' => $this->app->configPath('iap.php'),
