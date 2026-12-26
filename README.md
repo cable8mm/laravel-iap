@@ -9,6 +9,16 @@ Verify, record, and track App Store and Google Play in-app purchases in Laravel.
 - PHP 8.3 or later
 - Laravel 12 or 13
 
+## Installation
+
+Create the tables:
+
+```bash
+php artisan migrate
+```
+
+To change the migrations first, publish them with `php artisan vendor:publish --tag=iap-migrations`.
+
 ## Configuration
 
 Publish the configuration file:
