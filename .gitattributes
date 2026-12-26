@@ -1,0 +1,13 @@
+* text=auto eol=lf
+
+/.github            export-ignore
+/.replworks         export-ignore
+/probes             export-ignore
+/tests              export-ignore
+/.gitattributes     export-ignore
+/.gitignore         export-ignore
+/AGENTS.md          export-ignore
+/phpstan.neon.dist  export-ignore
+/phpunit.xml.dist   export-ignore
+/pint.json          export-ignore
+/testbench.yaml     export-ignore
