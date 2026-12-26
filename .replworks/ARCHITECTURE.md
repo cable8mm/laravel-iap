@@ -112,7 +112,7 @@ trigger -> Store Gateway -> Snapshot -> Purchase Ledger -> Event Record -> Event
 - Responsibilities:
   - Hand stored Event Records to the Host Application after the change is stored.
   - Mark each Event Record as handed over.
-  - Retry Event Records that were not handed over.
+  - Retry Event Records that were not handed over, in its own background work and when Reconciler asks.
 - Inputs: Event Records.
 - Outputs: events with the content defined in PRODUCT_SPEC.md.
 - Ownership boundaries:
@@ -137,6 +137,7 @@ trigger -> Store Gateway -> Snapshot -> Purchase Ledger -> Event Record -> Event
   - Read Google refunds for the period and pass Snapshots of affected recorded Purchases to Purchase Ledger.
   - Read past Apple Store Notifications for the period and pass them to Notification Inbox.
   - Count checked, changed, and failed Purchases per Store.
+  - Ask Event Publisher to hand over the Event Records that are still waiting.
   - Update the Reconciliation Mark.
 - Inputs: Reconciliation Mark, recorded Purchases.
 - Outputs: counts per Store, overall success or failure.
@@ -225,6 +226,7 @@ trigger -> Store Gateway -> Snapshot -> Purchase Ledger -> Event Record -> Event
 4. Reconciler applies Google refunds and past Apple Store Notifications for the period.
 5. Reconciler waits for the results of the notifications it passed on and counts them.
 6. Reconciler sets the Reconciliation Mark to the start time when no check of that Store failed.
+7. Event Publisher hands over the Event Records that are still waiting.
 
 ## Architectural Rules
 
