@@ -1,0 +1,328 @@
+# TASKS.md
+
+- [ ] T-001 Project foundation
+  - Satisfies: Constraints
+  - External boundary: no
+  - Acceptance criteria:
+    - The constraints in TECH_STACK.md are satisfied.
+    - Every check defined in TECH_STACK.md passes locally and in CI.
+    - The product installs into a Host Application and starts without Store credentials (AR-014).
+
+- [ ] T-002 Reject invalid purchase submissions
+  - Satisfies: SCR-001, EL-004, FR-001, FR-002, ERR-001, ERR-002, ERR-003
+  - External boundary: no
+  - Acceptance criteria:
+    - EL-001 without an authenticated Customer produces ERR-001.
+    - EL-001 with each missing or malformed field produces ERR-002.
+    - EL-001 with a `google` product ID that is not a Declared Product produces ERR-003.
+    - A `google` product ID registered only for `apple` produces ERR-003.
+    - None of these requests contacts a Store or records a Purchase.
+    - Unit tests for the internal logic of this task pass.
+
+- [ ] T-003 Read the Purchases of a Customer
+  - Satisfies: SCR-003, EL-007, Outputs, Constraints
+  - External boundary: no
+  - Acceptance criteria:
+    - EL-007 returns every field listed in Purchase fields for stored Purchases.
+    - EL-007 returns only the Purchases of the given Customer, newest `purchased_at` first.
+    - EL-007 returns an empty list for a Customer without Purchases.
+    - `entitled` is true for `active` and `grace_period` and false for every other `status`.
+    - Stored Purchases are returned unchanged after the Host Application restarts.
+    - Unit tests for the internal logic of this task pass.
+
+- [ ] T-004 Verify Google purchase lookup
+  - Satisfies: EXT-003
+  - External boundary: yes
+  - Acceptance criteria:
+    - An executable probe runs against the live boundary defined in EXT-003 and exits with success only when every observation below passes.
+    - Looking up a pending, a paid, and a refunded one-time purchase returns distinguishable states.
+    - Looking up a subscription returns its state, expiry, and auto-renew state.
+    - Looking up a replacing subscription purchase returns the replaced purchase token.
+    - Acknowledging a non-consumable and a subscription, and consuming a consumable, change the state returned by a later lookup.
+    - The refund list returns a refunded one-time purchase, a partially refunded multi-unit purchase, and a refunded subscription.
+    - Looking up an unknown token and a token of another application returns distinguishable failures or one recorded common failure.
+    - A probe report records each observed response, with secrets and purchase identifiers removed.
+    - Every statement in EXT-003 is recorded as confirmed, contradicted, or not observable in the test environment.
+    - The human has confirmed the result, including every statement recorded as not observable, and the mark on EXT-003 is removed.
+    - Every contradicted statement is reported to the human and resolved in PRODUCT_SPEC.md before this task is complete.
+
+- [ ] T-005 Verify Google Store Notifications
+  - Satisfies: EXT-004
+  - External boundary: yes
+  - Acceptance criteria:
+    - An executable probe runs against the live boundary defined in EXT-004 and exits with success only when every observation below passes.
+    - A test message, a one-time purchase, a subscription purchase, a renewal, and a refund each deliver a message.
+    - The identity token of a delivered message passes verification against the configured sender and audience.
+    - An altered identity token fails verification.
+    - A message that receives a failure response is delivered again with the same Store message identifier.
+    - A probe report records each observed response, with secrets and purchase identifiers removed.
+    - Every statement in EXT-004 is recorded as confirmed, contradicted, or not observable in the test environment.
+    - The human has confirmed the result, including every statement recorded as not observable, and the mark on EXT-004 is removed.
+    - Every contradicted statement is reported to the human and resolved in PRODUCT_SPEC.md before this task is complete.
+
+- [ ] T-006 Verify Apple purchase lookup
+  - Satisfies: EXT-001
+  - External boundary: yes
+  - Acceptance criteria:
+    - An executable probe runs against the live boundary defined in EXT-001 and exits with success only when every observation below passes.
+    - A signed transaction from the Client App passes signature verification, and an altered one fails.
+    - Looking up a one-time purchase before and after a refund returns distinguishable states.
+    - Looking up a subscription returns its state, expiry, and auto-renew state.
+    - Reading past Store Notifications returns the messages sent during the probe with their Store message identifiers.
+    - Looking up an unknown transaction returns a recorded failure.
+    - A probe report records each observed response, with secrets and purchase identifiers removed.
+    - Every statement in EXT-001 is recorded as confirmed, contradicted, or not observable in the test environment.
+    - The human has confirmed the result, including every statement recorded as not observable, and the mark on EXT-001 is removed.
+    - Every contradicted statement is reported to the human and resolved in PRODUCT_SPEC.md before this task is complete.
+
+- [ ] T-007 Verify Apple Store Notifications
+  - Satisfies: EXT-002
+  - External boundary: yes
+  - Acceptance criteria:
+    - An executable probe runs against the live boundary defined in EXT-002 and exits with success only when every observation below passes.
+    - A test message, a one-time purchase, a subscription purchase, a renewal, and a refund each deliver a message.
+    - A delivered message passes signature verification, and an altered one fails.
+    - A message that receives a failure response is delivered again with the same Store message identifier.
+    - A probe report records each observed response, with secrets and purchase identifiers removed.
+    - Every statement in EXT-002 is recorded as confirmed, contradicted, or not observable in the test environment.
+    - The human has confirmed the result, including every statement recorded as not observable, and the mark on EXT-002 is removed.
+    - Every contradicted statement is reported to the human and resolved in PRODUCT_SPEC.md before this task is complete.
+
+- [ ] T-008 Verify Store refund request pages
+  - Satisfies: EXT-005
+  - External boundary: yes
+  - Acceptance criteria:
+    - An executable probe runs against the live boundary defined in EXT-005 and exits with success only when every observation below passes.
+    - The Apple page opens for a signed-in Customer and offers a refund request.
+    - The Google page opens for a signed-in Customer and offers a refund request.
+    - The human has confirmed T-004 through T-007 and this task, and the mark on every section of Functional Requirements in PRODUCT_SPEC.md is removed.
+    - A probe report records each observed response, with secrets and purchase identifiers removed.
+    - Every statement in EXT-005 is recorded as confirmed, contradicted, or not observable in the test environment.
+    - The human has confirmed the result, including every statement recorded as not observable, and the mark on EXT-005 is removed.
+    - Every contradicted statement is reported to the human and resolved in PRODUCT_SPEC.md before this task is complete.
+
+- [ ] T-009 Submit a Google one-time purchase
+  - Satisfies: FR-003, FR-004, FR-005, FR-006, FR-012, EL-001, EL-005, EL-010, EL-011, ERR-004, ERR-006, ERR-007, ERR-008, ERR-016, AC-001, AC-021, AC-022
+  - External boundary: yes
+  - Acceptance criteria:
+    - The behavior in EXT-003 that this task relies on is observed at the live boundary.
+    - An E2E test submits a live test purchase through EL-001, receives 201, and observes one Purchase and one EL-011.
+    - EL-005 produces the same result as EL-001 for the same inputs.
+    - A purchase whose payment has not completed is recorded as `pending` and emits EL-010 once.
+    - ERR-004, ERR-006, ERR-007, ERR-008, and ERR-016 produce their stated behavior and record no Purchase.
+    - A storage failure leaves neither a Purchase nor an event (AR-002).
+    - Unit tests for the internal logic of this task pass.
+
+- [ ] T-010 Submit an Apple one-time purchase
+  - Satisfies: FR-003, FR-004, FR-005, FR-006, EL-001, EL-005, EL-011, ERR-003, ERR-004, ERR-006, ERR-008, ERR-016, AC-001, AC-020
+  - External boundary: yes
+  - Acceptance criteria:
+    - The behavior in EXT-001 that this task relies on is observed at the live boundary.
+    - An E2E test submits a live sandbox transaction through EL-001, receives 201, and observes one Purchase with `environment` `sandbox` and one EL-011.
+    - A signed transaction with an invalid signature produces ERR-004.
+    - A signed transaction of another application produces ERR-006.
+    - An `apple` product ID that is not a Declared Product produces ERR-003.
+    - ERR-008 and ERR-016 produce their stated behavior and record no Purchase.
+    - Unit tests for the internal logic of this task pass.
+
+- [ ] T-011 Resubmit a purchase and keep its Customer
+  - Satisfies: FR-006, FR-007, FR-008, FR-009, ERR-005, AC-002, AC-003
+  - External boundary: no
+  - Acceptance criteria:
+    - The same Customer submitting the same purchase again receives 200 and the existing Purchase, and no event is emitted.
+    - A different Customer submitting the same purchase produces ERR-005.
+    - Simultaneous submissions of one purchase result in one Purchase and one EL-011.
+    - A Snapshot whose lookup started earlier than the last applied one does not change the state of the Purchase (AR-001).
+    - Unit tests for the internal logic of this task pass.
+
+- [ ] T-012 Submit a subscription
+  - Satisfies: FR-004, FR-005, FR-006, EL-001, EL-011, AC-001
+  - External boundary: yes
+  - Acceptance criteria:
+    - The behavior in EXT-001 and EXT-003 that this task relies on is observed at the live boundary.
+    - An E2E test per Store submits a live test subscription through EL-001 and observes one Purchase and one EL-011.
+    - The Purchase holds `expires_at` and `auto_renews` as reported by the Store.
+    - ERR-004 and ERR-008 produce their stated behavior for a subscription of each Store.
+    - Unit tests for the internal logic of this task pass.
+
+- [ ] T-013 Hand over events reliably
+  - Satisfies: SCR-004, FR-025
+  - External boundary: no
+  - Acceptance criteria:
+    - An event reaches the Host Application only after its change is stored (AR-003).
+    - Events of one Purchase arrive in the order they were stored (AR-004).
+    - An event whose handover was interrupted is handed over later.
+    - A confirmed event is not handed over again.
+    - A failing listener leaves the Purchase changed.
+    - Unit tests for the internal logic of this task pass.
+
+- [ ] T-014 Finish a Google Purchase
+  - Satisfies: FR-013, FR-014, FR-015, FR-017, EL-006, ERR-013, ERR-014, AC-006, AC-007, AC-023
+  - External boundary: yes
+  - Acceptance criteria:
+    - The behavior in EXT-003 that this task relies on is observed at the live boundary.
+    - An E2E test finishes a live `consumable`, `non_consumable`, and `subscription` Purchase and observes the finished state at the Store.
+    - Submitting a purchase without calling EL-006 sends no Finish to the Store.
+    - A second EL-006 succeeds without contacting the Store.
+    - ERR-013 and ERR-014 produce their stated behavior.
+    - When storing the result fails after the Store accepted Finish, calling EL-006 again completes it.
+    - Unit tests for the internal logic of this task pass.
+
+- [ ] T-015 Finish an Apple Purchase
+  - Satisfies: FR-013, FR-016, FR-017, EL-006, ERR-013, AC-023
+  - External boundary: no
+  - Acceptance criteria:
+    - EL-006 sets `finished` to true without contacting the Store.
+    - A second EL-006 succeeds.
+    - ERR-013 produces its stated behavior.
+    - Unit tests for the internal logic of this task pass.
+
+- [ ] T-016 Apply Google one-time purchase notifications
+  - Satisfies: FR-018, FR-019, FR-020, FR-023, FR-024, FR-025, SCR-002, EL-003, EL-011, EL-012, ERR-009, ERR-010, ERR-011, ERR-012, AC-008, AC-009, AC-010, AC-024
+  - External boundary: yes
+  - Acceptance criteria:
+    - The behavior in EXT-003 and EXT-004 that this task relies on is observed at the live boundary.
+    - An E2E test receives a live message through EL-003 for a `pending` Purchase whose payment completes, and observes `status` `active` and one EL-011.
+    - A `pending` Purchase that the Store cancels becomes `canceled` and emits EL-012 once.
+    - A repeated message returns 200 and emits no event.
+    - Two messages applied in reverse order leave the Purchase in the Store's current state.
+    - A test message and a message that affects no Purchase field return 200 and emit no event.
+    - ERR-009, ERR-010, and ERR-011 produce their stated behavior.
+    - When the Store is unavailable, the message is retried without a new message, and becomes `failed` after retries are exhausted.
+    - A storage failure while a message is received returns a failure response.
+    - Unit tests for the internal logic of this task pass.
+
+- [ ] T-017 Apply Apple one-time purchase notifications
+  - Satisfies: FR-018, FR-019, FR-020, FR-023, FR-024, SCR-002, EL-002, ERR-009, ERR-010, ERR-011, ERR-012, AC-008, AC-009, AC-024
+  - External boundary: yes
+  - Acceptance criteria:
+    - The behavior in EXT-001 and EXT-002 that this task relies on is observed at the live boundary.
+    - An E2E test receives a live test message and a live one-time purchase message through EL-002, and both return 200.
+    - A message for a Purchase that is already current changes nothing and emits no event.
+    - A repeated message returns 200 and changes nothing.
+    - ERR-009, ERR-010, ERR-011, and ERR-012 produce their stated behavior.
+    - Unit tests for the internal logic of this task pass.
+
+- [ ] T-018 Claim an Unclaimed Purchase
+  - Satisfies: FR-010, FR-011, FR-021, FR-022, AC-004, AC-005
+  - External boundary: yes
+  - Acceptance criteria:
+    - The behavior in EXT-002 and EXT-004 that this task relies on is observed at the live boundary.
+    - An E2E test per Store receives a live message for a purchase that was not submitted and observes an Unclaimed Purchase and no event.
+    - Submitting that purchase assigns the Customer and emits EL-011 once.
+    - Submitting an Unclaimed Purchase whose `entitled` is false assigns the Customer and emits no event.
+    - When the Store is unavailable while the message is applied, no Unclaimed Purchase is recorded until a retry succeeds.
+    - Unit tests for the internal logic of this task pass.
+
+- [ ] T-019 Apply Google refunds
+  - Satisfies: FR-025, FR-026, FR-027, EL-013, AC-011, AC-012
+  - External boundary: yes
+  - Acceptance criteria:
+    - The behavior in EXT-003 and EXT-004 that this task relies on is observed at the live boundary.
+    - An E2E test refunds a live test purchase and observes `status` `refunded` and one EL-013.
+    - A refund of 1 of 3 units sets `refunded_quantity` to 1, keeps `status`, and emits EL-013 once with 1 refunded unit.
+    - A refund of the current subscription period sets `status` to `refunded`.
+    - A refund that is missing from a later refund list stays recorded (AR-012).
+    - When the refund list is unavailable, the Purchase is unchanged and the message is retried.
+    - Unit tests for the internal logic of this task pass.
+
+- [ ] T-020 Apply Apple refunds, reversals, and revocations
+  - Satisfies: FR-025, FR-026, FR-028, EL-013, EL-014, EL-015, AC-011, AC-013
+  - External boundary: yes
+  - Acceptance criteria:
+    - The behavior in EXT-001 and EXT-002 that this task relies on is observed at the live boundary.
+    - An E2E test refunds a live sandbox purchase and observes `status` `refunded` and one EL-013.
+    - A reversed refund restores `status`, sets `refunded_quantity` to 0, and emits EL-014 once.
+    - Loss of family sharing access sets `status` to `revoked` and emits EL-015 once.
+    - When the Store is unavailable, the Purchase is unchanged and the message is retried.
+    - Unit tests for the internal logic of this task pass.
+
+- [ ] T-021 Track the Google subscription lifecycle
+  - Satisfies: FR-020, FR-025, EL-016, EL-017, EL-018, EL-019, EL-020, EL-021, EL-022, EL-024, AC-014, UF-004
+  - External boundary: yes
+  - Acceptance criteria:
+    - The behavior in EXT-003 and EXT-004 that this task relies on is observed at the live boundary.
+    - An E2E test observes a live renewal, disabled renewal, and expiry as EL-016, EL-021, and EL-024.
+    - Each transition in EL-016 through EL-022 and EL-024 emits exactly its event.
+    - One Snapshot that causes several events emits them in the order defined in AR-009.
+    - Passing `expires_at` without a Snapshot changes nothing (AR-010).
+    - When the Store is unavailable, the Purchase is unchanged and the message is retried.
+    - Unit tests for the internal logic of this task pass.
+
+- [ ] T-022 Track the Apple subscription lifecycle
+  - Satisfies: FR-020, FR-025, EL-016, EL-017, EL-018, EL-019, EL-021, EL-022, EL-024, AC-014, UF-004
+  - External boundary: yes
+  - Acceptance criteria:
+    - The behavior in EXT-001 and EXT-002 that this task relies on is observed at the live boundary.
+    - An E2E test observes a live sandbox renewal, disabled renewal, and expiry as EL-016, EL-021, and EL-024.
+    - Each transition in EL-016 through EL-019, EL-021, EL-022, and EL-024 emits exactly its event.
+    - A subscription bought again after `expired` keeps its Purchase `id` and emits EL-017.
+    - When the Store is unavailable, the Purchase is unchanged and the message is retried.
+    - Unit tests for the internal logic of this task pass.
+
+- [ ] T-023 Keep one Purchase across subscription product changes
+  - Satisfies: FR-029, EL-023, AC-015
+  - External boundary: yes
+  - Acceptance criteria:
+    - The behavior in EXT-001 and EXT-003 that this task relies on is observed at the live boundary.
+    - An E2E test per Store upgrades a live test subscription and observes the same `id`, the new `product_id`, and one EL-023 with the previous `product_id`.
+    - A late message for the replaced purchase changes nothing.
+    - Submitting the replacing purchase for a different Customer produces ERR-005.
+    - When the Store is unavailable, the Purchase is unchanged and the message is retried.
+    - Unit tests for the internal logic of this task pass.
+
+- [ ] T-024 Provide the refund link
+  - Satisfies: FR-030, FR-031, EL-008, AC-016
+  - External boundary: yes
+  - Acceptance criteria:
+    - The behavior in EXT-005 that this task relies on is observed at the live boundary.
+    - An E2E test opens `refund_url` of an `active` Purchase of each Store and reaches the refund request page or its sign-in page.
+    - `refund_url` is null for `pending`, `canceled`, `refunded`, and `revoked`.
+    - EL-008 returns the same value as the `refund_url` field.
+    - An unreachable refund request page does not affect EL-001, EL-007, or EL-008.
+    - Unit tests for the internal logic of this task pass.
+
+- [ ] T-025 Reconcile Google Purchases
+  - Satisfies: FR-032, FR-033, FR-034, FR-036, FR-037, FR-038, EL-030, AC-017, AC-025, AC-026
+  - External boundary: yes
+  - Acceptance criteria:
+    - The behavior in EXT-003 that this task relies on is observed at the live boundary.
+    - An E2E test runs EL-030 after a live refund whose message was not received, and observes the updated Purchase, one EL-013, and exit code 0.
+    - A subscription and a `pending` Purchase that changed without a message are updated and emit their events.
+    - The first run covers the full period in EXT-003, and a later run covers the time since the last run with exit code 0.
+    - When the Store is unavailable, Purchases are unchanged, counted as failed, and the exit code is 1.
+    - The output contains the counts defined in SCR-005 for `google`.
+    - Unit tests for the internal logic of this task pass.
+
+- [ ] T-026 Reconcile Apple Purchases
+  - Satisfies: FR-032, FR-033, FR-035, FR-036, FR-037, FR-038, EL-030, AC-017, AC-025, AC-026
+  - External boundary: yes
+  - Acceptance criteria:
+    - The behavior in EXT-001 that this task relies on is observed at the live boundary.
+    - An E2E test runs EL-030 after live sandbox messages that were not received, and observes the updated Purchase, its event, and exit code 0.
+    - A message already applied is not applied again.
+    - A message in state `failed` that the Store's history contains is processed again (AR-008).
+    - The first run covers the full period in EXT-001 for the environment, and a later run covers the time since the last run with exit code 0.
+    - When the Store is unavailable, Purchases are unchanged, counted as failed, and the exit code is 1.
+    - The output contains the counts defined in SCR-005 for `apple`.
+    - Unit tests for the internal logic of this task pass.
+
+- [ ] T-027 Continue reconciliation after a failure
+  - Satisfies: FR-039, ERR-015, ERR-016, SCR-005, AC-018
+  - External boundary: no
+  - Acceptance criteria:
+    - When one check fails, the remaining Purchases are checked and the exit code is 1.
+    - When one Store fails, the other Store is reconciled, and only the failed Store keeps its previous period start.
+    - When credentials of a Store are missing, the output names the missing setting and the exit code is 1.
+    - Two runs never check Purchases at the same time.
+    - Unit tests for the internal logic of this task pass.
+
+- [ ] T-028 Verify complete product behavior
+  - Satisfies: AC-019, UF-001, UF-002, UF-003, UF-005
+  - External boundary: yes
+  - Acceptance criteria:
+    - The behavior in EXT-001 through EXT-005 that this task relies on is observed at the live boundary.
+    - An E2E test per Store passes UF-001, UF-003, and UF-005 against the live boundary, and an E2E test passes UF-002 against the live boundary of `google`.
+    - A test exists and passes for each condition from ERR-001 through ERR-016.
+    - Each acceptance criterion in PRODUCT_SPEC.md has at least one passing test.
+    - Unit tests for the internal logic of this task pass.
