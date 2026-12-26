@@ -145,7 +145,7 @@
     - ERR-004 and ERR-008 produce their stated behavior for a subscription of each Store.
     - Unit tests for the internal logic of this task pass.
 
-- [ ] T-013 Hand over events reliably
+- [x] T-013 Hand over events reliably
   - Satisfies: SCR-004, FR-025
   - External boundary: no
   - Acceptance criteria:

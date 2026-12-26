@@ -204,6 +204,21 @@ final class EventPublisherTest extends TestCase
         $this->assertSame(0, EventRecord::query()->whereNull('delivered_at')->count());
     }
 
+    public function test_events_without_a_queued_job_are_handed_over_on_request(): void
+    {
+        $this->listen();
+        $first = $this->purchase();
+        $second = $this->purchase();
+        // The process stopped after the commit, before any job was stored.
+        EventRecord::capture($first, EventType::PurchaseCompleted);
+        EventRecord::capture($second, EventType::PurchaseCompleted);
+
+        app(EventPublisher::class)->publishPending();
+        app(EventPublisher::class)->publishPending();
+
+        $this->assertCount(2, $this->received);
+    }
+
     private function listen(): void
     {
         Event::listen('Cable8mm\LaravelIap\Events\*', function (string $name, array $payload): void {

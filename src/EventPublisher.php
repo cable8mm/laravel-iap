@@ -68,6 +68,16 @@ final class EventPublisher
     }
 
     /**
+     * Hand over everything still waiting, including events whose queued job was never stored.
+     */
+    public function publishPending(): void
+    {
+        foreach (EventRecord::query()->whereNull('delivered_at')->distinct()->pluck('purchase_id') as $purchaseId) {
+            $this->publish((int) $purchaseId);
+        }
+    }
+
+    /**
      * @return Builder<EventRecord>
      */
     private function waiting(int $purchaseId): Builder
