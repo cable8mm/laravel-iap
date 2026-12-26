@@ -8,7 +8,7 @@
     - Every check defined in TECH_STACK.md passes locally and in CI.
     - The product installs into a Host Application and starts without Store credentials (AR-014).
 
-- [ ] T-002 Reject invalid purchase submissions
+- [x] T-002 Reject invalid purchase submissions
   - Satisfies: SCR-001, EL-004, FR-001, FR-002, ERR-001, ERR-002, ERR-003
   - External boundary: no
   - Acceptance criteria:
