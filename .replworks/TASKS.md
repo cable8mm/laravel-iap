@@ -1,6 +1,6 @@
 # TASKS.md
 
-- [ ] T-001 Project foundation
+- [x] T-001 Project foundation
   - Satisfies: Constraints
   - External boundary: no
   - Acceptance criteria:
